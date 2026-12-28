@@ -63,6 +63,28 @@ class TestEMV(unittest.TestCase):
             ),
         )
 
+    def test_build_pdol_data_with_amount(self) -> None:
+        pdol = bytes.fromhex("9F6604 9F0206 9F1A02 5F2A02 9A03 9F3704")
+        built = build_pdol_data(
+            pdol,
+            amount_cents=100,  # $1.00 USD
+            country_code=0x0840,
+            currency_code=0x0840,
+            unpredictable_number=b"\x01\x02\x03\x04",
+            date=datetime.date(2026, 12, 28),
+        )
+        self.assertEqual(
+            built,
+            bytes.fromhex(
+                "36004000"      # 9F66 TTQ
+                "000000000100"  # 9F02 Amount = $1.00
+                "0840"          # 9F1A Country = US
+                "0840"          # 5F2A Currency = USD
+                "261228"        # 9A Date
+                "01020304"      # 9F37 UN
+            ),
+        )
+
     def test_full_emv_flow_format2_with_record(self) -> None:
         visa_aid = bytes.fromhex("A0000000031010")
         ppse = _tlv(

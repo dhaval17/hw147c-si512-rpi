@@ -44,20 +44,27 @@ def _fit_bytes(raw: bytes, length: int) -> bytes:
     return raw.rjust(length, b"\x00")
 
 
+def _bcd_amount(amount_cents: int) -> bytes:
+    if amount_cents < 0 or amount_cents > 999_999_999_999:
+        raise ValueError(f"amount_cents out of 12-digit BCD range: {amount_cents}")
+    return bytes.fromhex(f"{amount_cents:012d}")
+
+
 def build_pdol_data(
     pdol_raw: bytes,
     *,
+    amount_cents: int = 0,
     country_code: int = 0x0356,
     currency_code: int = 0x0356,
     ttq: bytes = b"\x36\x00\x40\x00",
     unpredictable_number: bytes | None = None,
     date: datetime.date | None = None,
 ) -> bytes:
-    """Build a zero-amount PDOL payload matching tag ``9F38`` entries."""
+    """Build a PDOL payload matching tag ``9F38`` entries (default amount = 0)."""
     un = os.urandom(4) if unpredictable_number is None else unpredictable_number
     defaults: dict[int, bytes] = {
         0x9F66: ttq,
-        0x9F02: b"\x00" * 6,  # Amount, Authorized = 0
+        0x9F02: _bcd_amount(amount_cents),
         0x9F03: b"\x00" * 6,  # Amount, Other = 0
         0x9F1A: country_code.to_bytes(2, "big"),
         0x5F2A: currency_code.to_bytes(2, "big"),
@@ -232,10 +239,12 @@ class EMVReader:
         self,
         isodep: IsoDep,
         *,
+        amount_cents: int = 0,
         country_code: int = 0x0356,
         currency_code: int = 0x0356,
     ):
         self.isodep = isodep
+        self.amount_cents = amount_cents
         self.country_code = country_code
         self.currency_code = currency_code
 
@@ -272,10 +281,11 @@ class EMVReader:
         return parse_tlv(data), sw1, sw2
 
     def get_processing_options(self, pdol_raw: bytes | None = None) -> tuple[bytes | None, list[AFLEntry], list[TLVNode]]:
-        """Send ``GPO`` (``80 A8``) using zero-amount PDOL values and parse AIP/AFL."""
+        """Send ``GPO`` (``80 A8``) using PDOL values and parse AIP/AFL."""
         pdol_data = (
             build_pdol_data(
                 pdol_raw,
+                amount_cents=self.amount_cents,
                 country_code=self.country_code,
                 currency_code=self.currency_code,
             )
