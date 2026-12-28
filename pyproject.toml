@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hw147c-si512"
+version = "0.1.0"
+description = "Pure-Python I2C/SPI driver for the HW-147C (Si512 / PN512-compatible) NFC/RFID reader on Raspberry Pi"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Dhaval Chauhan", email = "dhaval@dr4cun0.com" }]
+requires-python = ">=3.9"
+keywords = ["nfc", "rfid", "si512", "hw-147c", "pn512", "pn532", "mfrc522", "raspberry-pi", "i2c", "spi"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Hardware",
+]
+dependencies = ["smbus2>=0.4.0"]
+
+[project.optional-dependencies]
+spi = ["spidev>=3.5"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+si512-scan = "si512.cli:scan_main"
+si512-info = "si512.cli:info_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
