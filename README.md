@@ -148,6 +148,17 @@ si512-scan --wake-all          # send WUPA instead of REQA
 si512-scan --duration 30       # stop automatically after 30 seconds
 ```
 
+### Read Contactless EMV Credit/Debit Cards (`SAK = 0x20`)
+```bash
+si512-emv            # reads PPSE -> SELECT AID -> GPO -> READ RECORD
+si512-emv --tlv      # also print the decoded BER-TLV tree
+si512-emv --masked   # mask PAN and redact Track 2 (57) / PAN (5A) tags
+```
+> **Privacy note:** `si512-emv` and `examples/read_emv.py` print full PAN/Track 2 by default for local testing on your own test cards — always pass `--masked` before sharing logs or screenshots.  
+> Contactless EMV **cannot** read CVV2/CVC2, PINs, or private cryptographic keys.
+
+Hardware-verified on a real contactless **Visa Credit** card (`A0000000031010`) and **MIFARE Classic 1K** cards on Raspberry Pi 3 Model B+.
+
 ---
 
 ## Python Library Usage
@@ -178,6 +189,25 @@ More examples are included in [`examples/`](examples/):
 - [`examples/scan_cards.py`](examples/scan_cards.py) — Minimal continuous UID scanner
 - [`examples/read_mifare_classic.py`](examples/read_mifare_classic.py) — Authenticate & read a MIFARE Classic 1K sector
 - [`examples/read_ntag.py`](examples/read_ntag.py) — Read NTAG21x / MIFARE Ultralight user pages
+- [`examples/probe_isodep.py`](examples/probe_isodep.py) — Activate ISO 14443-4 (`RATS`/`ATS`) and send `SELECT PPSE`
+- [`examples/parse_ppse.py`](examples/parse_ppse.py) — Decode a card's PPSE BER-TLV directory and list payment AIDs
+- [`examples/read_emv.py`](examples/read_emv.py) — Full contactless EMV reader (`--masked`, `--tlv`)
+
+### Contactless EMV / ISO-DEP Example
+```python
+from si512 import EMVReader, IsoDep, Si512
+
+with Si512.from_i2c(bus=1, address=0x28) as reader:
+    card = reader.read_card(wake_all=True)
+    if card and card.sak_byte == 0x20:
+        iso = IsoDep(reader)
+        try:
+            ats = iso.activate()
+            emv = EMVReader(iso).read_card()
+            print(emv.selected_aid, emv.app_label, emv.masked_pan, emv.expiry_formatted)
+        finally:
+            iso.deselect()
+```
 
 ---
 
@@ -191,16 +221,25 @@ hw147c-si512-rpi/
 ├── examples/
 │   ├── scan_cards.py
 │   ├── read_mifare_classic.py
-│   └── read_ntag.py
+│   ├── read_ntag.py
+│   ├── probe_isodep.py
+│   ├── parse_ppse.py
+│   └── read_emv.py
 ├── src/si512/
 │   ├── __init__.py               # Public exports
 │   ├── registers.py              # Si512/PN512 register map & constants
 │   ├── transport.py              # Transport ABC, I2CTransport, SPITransport
 │   ├── cards.py                  # CardInfo dataclass & SAK type detection
 │   ├── driver.py                 # Si512 high-level driver
-│   └── cli.py                    # si512-info and si512-scan entrypoints
+│   ├── isodep.py                 # ISO 14443-4 (ISO-DEP / T=CL) transport
+│   ├── tlv.py                    # Recursive BER-TLV & DOL parser
+│   ├── emv.py                    # Contactless EMV reader & PAN masking
+│   └── cli.py                    # si512-info, si512-scan, and si512-emv entrypoints
 ├── tests/
-│   └── test_si512.py             # Hardware-free unit tests
+│   ├── test_si512.py             # Hardware-free core driver tests
+│   ├── test_isodep.py            # ISO-DEP framing / WTX / chaining tests
+│   ├── test_tlv.py               # BER-TLV & DOL parser tests
+│   └── test_emv.py               # EMV flow, PDOL, GPO, Track 2 & masking tests
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
