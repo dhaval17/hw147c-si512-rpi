@@ -188,10 +188,14 @@ with Si512.from_spi(bus=0, device=0, max_speed_hz=1_000_000) as reader:
 More examples are included in [`examples/`](examples/):
 - [`examples/scan_cards.py`](examples/scan_cards.py) — Minimal continuous UID scanner
 - [`examples/read_mifare_classic.py`](examples/read_mifare_classic.py) — Authenticate & read a MIFARE Classic 1K sector
+- [`examples/dump_mifare_classic.py`](examples/dump_mifare_classic.py) — Dump all 16 sectors / 64 blocks of a MIFARE Classic 1K card on tap
+- [`examples/backup_mifare_classic.py`](examples/backup_mifare_classic.py) — Back up a MIFARE Classic 1K card to JSON (and optional raw `.bin`)
+- [`examples/write_mifare_classic.py`](examples/write_mifare_classic.py) — Safely write or `--restore` a 16-byte MIFARE Classic 1K data block with read-back verification
 - [`examples/read_ntag.py`](examples/read_ntag.py) — Read NTAG21x / MIFARE Ultralight user pages
 - [`examples/probe_isodep.py`](examples/probe_isodep.py) — Activate ISO 14443-4 (`RATS`/`ATS`) and send `SELECT PPSE`
 - [`examples/parse_ppse.py`](examples/parse_ppse.py) — Decode a card's PPSE BER-TLV directory and list payment AIDs
 - [`examples/read_emv.py`](examples/read_emv.py) — Full contactless EMV reader (`--masked`, `--tlv`)
+- [`examples/simulate_pos.py`](examples/simulate_pos.py) — Simulated offline POS tap test (`--amount`, `--currency`, no real charge)
 
 ### Contactless EMV / ISO-DEP Example
 ```python
@@ -221,10 +225,14 @@ hw147c-si512-rpi/
 ├── examples/
 │   ├── scan_cards.py
 │   ├── read_mifare_classic.py
+│   ├── dump_mifare_classic.py
+│   ├── backup_mifare_classic.py
+│   ├── write_mifare_classic.py
 │   ├── read_ntag.py
 │   ├── probe_isodep.py
 │   ├── parse_ppse.py
-│   └── read_emv.py
+│   ├── read_emv.py
+│   └── simulate_pos.py
 ├── src/si512/
 │   ├── __init__.py               # Public exports
 │   ├── registers.py              # Si512/PN512 register map & constants
