@@ -95,7 +95,7 @@ You should see **`28`** in the scan output:
 
 ### 2. Install This Package
 ```bash
-git clone https://github.com/<your-username>/hw147c-si512-rpi.git
+git clone https://github.com/dhaval17/hw147c-si512-rpi.git
 cd hw147c-si512-rpi
 
 # Inside a venv (recommended on Debian 12/13):
