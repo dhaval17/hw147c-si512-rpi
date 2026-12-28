@@ -29,6 +29,7 @@ dev = ["pytest>=7.0"]
 si512-scan = "si512.cli:scan_main"
 si512-info = "si512.cli:info_main"
 si512-emv = "si512.cli:emv_main"
+si512-menu = "si512.menu:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

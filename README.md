@@ -109,6 +109,20 @@ pip install -e ".[spi]"
 
 ---
 
+## Quick Start (Interactive Menu)
+
+Don't want to remember individual scripts or flags? Launch the interactive menu:
+
+```bash
+./run_menu.sh
+# or, if installed with pip:
+si512-menu
+```
+
+It covers hardware self-test, live scanning, MIFARE Classic 1K sector read / full 64-block dump / JSON+BIN backup / write / restore, NTAG page reads, ISO-DEP probe, PPSE parsing, EMV reading, offline POS simulation, and live bus/key/UID-filter settings.
+
+---
+
 ## Quick Start (CLI)
 
 ### Run Hardware Self-Test
@@ -242,12 +256,15 @@ hw147c-si512-rpi/
 │   ├── isodep.py                 # ISO 14443-4 (ISO-DEP / T=CL) transport
 │   ├── tlv.py                    # Recursive BER-TLV & DOL parser
 │   ├── emv.py                    # Contactless EMV reader & PAN masking
-│   └── cli.py                    # si512-info, si512-scan, and si512-emv entrypoints
+│   ├── cli.py                    # si512-info, si512-scan, and si512-emv entrypoints
+│   └── menu.py                   # Interactive terminal menu (si512-menu)
 ├── tests/
 │   ├── test_si512.py             # Hardware-free core driver tests
 │   ├── test_isodep.py            # ISO-DEP framing / WTX / chaining tests
 │   ├── test_tlv.py               # BER-TLV & DOL parser tests
-│   └── test_emv.py               # EMV flow, PDOL, GPO, Track 2 & masking tests
+│   ├── test_emv.py               # EMV flow, PDOL, GPO, Track 2 & masking tests
+│   └── test_menu.py              # Interactive menu helper tests
+├── run_menu.sh                   # One-command launcher for si512-menu
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
