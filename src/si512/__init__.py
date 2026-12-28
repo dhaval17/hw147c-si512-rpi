@@ -2,6 +2,7 @@
 
 from .cards import CardInfo, identify_card
 from .driver import Si512
+from .isodep import ATSInfo, IsoDep, IsoDepError
 from .registers import (
     DEFAULT_I2C_ADDRESS,
     EXPECTED_VERSION_SI512_V2,
@@ -16,6 +17,9 @@ __all__ = [
     "Si512",
     "CardInfo",
     "identify_card",
+    "IsoDep",
+    "IsoDepError",
+    "ATSInfo",
     "Transport",
     "I2CTransport",
     "SPITransport",

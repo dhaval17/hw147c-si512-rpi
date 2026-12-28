@@ -166,11 +166,10 @@ class Si512:
         self.write_reg(REG_CONTROL, CTRL_INITIATOR)
         # 100% ASK modulation for ISO 14443A
         self.write_reg(REG_TX_ASK, 0x40)
-        # Timer: auto-start at end of TX, ~24 ms timeout
+        # Timer: auto-start at end of TX, default ~24 ms timeout
         self.write_reg(REG_T_MODE, 0x8D)
         self.write_reg(REG_T_PRESCALER, 0x3E)
-        self.write_reg(REG_T_RELOAD_H, 0x00)
-        self.write_reg(REG_T_RELOAD_L, 0x30)
+        self.set_timer_ms(24.0)
         # CRC preset 0x6363 (ISO 14443A), TxWaitRF=1, PolMFin=1
         self.write_reg(REG_MODE, 0x3D)
         self.write_reg(REG_TX_MODE, 0x00)
@@ -213,6 +212,28 @@ class Si512:
             time.sleep(0.001)
         self.write_reg(REG_COMMAND, CMD_IDLE)
         raise TimeoutError("Si512 CalcCRC timed out")
+
+    def set_timer_ms(self, timeout_ms: float) -> None:
+        """Configure the internal auto-timer reload value (0.5 ms per tick at prescaler 0xD3E)."""
+        ticks = int(round(max(0.5, timeout_ms) / 0.5))
+        ticks = max(1, min(0xFFFF, ticks))
+        self.write_reg(REG_T_RELOAD_H, (ticks >> 8) & 0xFF)
+        self.write_reg(REG_T_RELOAD_L, ticks & 0xFF)
+
+    def get_timer_ms(self) -> float:
+        """Return the currently configured internal auto-timer timeout in milliseconds."""
+        ticks = (self.read_reg(REG_T_RELOAD_H) << 8) | self.read_reg(REG_T_RELOAD_L)
+        return ticks * 0.5
+
+    def transceive_raw(
+        self,
+        send_data: list[int],
+        *,
+        tx_last_bits: int = 0,
+        timeout_s: float = 0.05,
+    ) -> tuple[int, list[int], int]:
+        """Public wrapper around low-level RF frame transceive (used by ISO-DEP / Type B layers)."""
+        return self._transceive(send_data, tx_last_bits=tx_last_bits, timeout_s=timeout_s)
 
     def _transceive(
         self,
